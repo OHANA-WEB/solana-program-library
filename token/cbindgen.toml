@@ -7,8 +7,8 @@ tab_width = 4
 style = "both"
 
 [export]
-prefix = "Token"
-include = ["Instruction", "State"]
+prefix = "Token_"
+include = ["TokenInstruction", "State"]
 
 [parse]
 parse_deps = true
