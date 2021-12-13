@@ -10,7 +10,7 @@ from stake_pool.actions import deposit_sol, decrease_validator_stake, increase_v
 
 
 @pytest.mark.asyncio
-async def test_increase_decrease_this_is_very_slow(async_client, validators, payer, stake_pool_addresses):
+async def test_increase_decrease_this_is_very_slow(async_client, validators, payer, stake_pool_addresses, waiter):
     (stake_pool_address, validator_list_address) = stake_pool_addresses
     resp = await async_client.get_minimum_balance_for_rent_exemption(STAKE_LEN)
     stake_rent_exemption = resp['result']
@@ -38,8 +38,8 @@ async def test_increase_decrease_this_is_very_slow(async_client, validators, pay
         assert validator.transient_stake_lamports == increase_amount + stake_rent_exemption
         assert validator.active_stake_lamports == 0
 
-    print("Waiting for epoch to roll over, roughly 24 seconds")
-    await asyncio.sleep(24.0)
+    print("Waiting for epoch to roll over")
+    await waiter.wait_for_next_epoch(async_client)
     await update_stake_pool(async_client, payer, stake_pool_address)
 
     resp = await async_client.get_account_info(validator_list_address, commitment=Confirmed)
@@ -64,8 +64,8 @@ async def test_increase_decrease_this_is_very_slow(async_client, validators, pay
         assert validator.transient_stake_lamports == decrease_amount
         assert validator.active_stake_lamports == increase_amount - decrease_amount
 
-    print("Waiting for epoch to roll over, roughly 24 seconds")
-    await asyncio.sleep(24.0)
+    print("Waiting for epoch to roll over")
+    await waiter.wait_for_next_epoch(async_client)
     await update_stake_pool(async_client, payer, stake_pool_address)
 
     resp = await async_client.get_account_info(validator_list_address, commitment=Confirmed)
